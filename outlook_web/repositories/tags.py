@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Dict, List, Optional
 
+from outlook_web.db_backend import INTEGRITY_ERROR_CLASSES
 from outlook_web.db import get_db
 
 
@@ -20,7 +21,7 @@ def add_tag(name: str, color: str) -> Optional[int]:
         cursor = db.execute("INSERT INTO tags (name, color) VALUES (?, ?)", (name, color))
         db.commit()
         return cursor.lastrowid
-    except sqlite3.IntegrityError:
+    except INTEGRITY_ERROR_CLASSES:
         return None
 
 

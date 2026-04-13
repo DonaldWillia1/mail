@@ -77,9 +77,9 @@ def main() -> None:
         if scheduler_service.should_autostart_scheduler():
             scheduler_service.init_scheduler(app, graph_service.test_refresh_token)
         else:
-            print("✓ 已根据配置跳过启动调度器")
+            print("[scheduler] 已根据配置跳过启动调度器")
     else:
-        print("✓ 调试重载器父进程：跳过启动调度器")
+        print("[scheduler] 调试重载器父进程：跳过启动调度器")
 
     app.run(debug=debug, host=host, port=port)
 

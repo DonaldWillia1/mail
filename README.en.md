@@ -218,6 +218,8 @@ python -m unittest discover -s tests -v
   Whether login password changes are allowed in Settings. For demo sites, set this to `false`
 - `DATABASE_PATH`
   SQLite database path. Default: `data/outlook_accounts.db`
+- `DATABASE_URL`
+  PostgreSQL connection string. When set, it takes precedence over `DATABASE_PATH` and can be used for Render + CockroachDB Serverless deployments
 - `PORT` / `HOST`
   Web server bind address
 - `SCHEDULER_AUTOSTART`

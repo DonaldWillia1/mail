@@ -10,6 +10,8 @@ from flask import jsonify, request
 
 from outlook_web import __version__ as APP_VERSION
 from outlook_web import config
+from outlook_web import config as app_config
+from outlook_web.db_backend import get_database_display_target, is_postgres_backend
 from outlook_web.db import (
     DB_SCHEMA_LAST_UPGRADE_ERROR_KEY,
     DB_SCHEMA_LAST_UPGRADE_TRACE_ID_KEY,
@@ -252,12 +254,18 @@ def api_system_upgrade_status() -> Any:
         except Exception:
             last_migration = None
 
-        database_path = app_config.get_database_path()
-        backup_hint = {
-            "database_path": database_path,
-            "linux_example": f'cp "{database_path}" "{database_path}.backup"',
-            "windows_example": f'copy "{database_path}" "{database_path}.backup"',
-        }
+        if is_postgres_backend():
+            backup_hint = {
+                "database_url": get_database_display_target(),
+                "note": "当前使用 PostgreSQL/CockroachDB。请在数据库控制台或通过 pg_dump/cockroach dump 执行备份。",
+            }
+        else:
+            database_path = app_config.get_database_path()
+            backup_hint = {
+                "database_path": database_path,
+                "linux_example": f'cp "{database_path}" "{database_path}.backup"',
+                "windows_example": f'copy "{database_path}" "{database_path}.backup"',
+            }
 
         return jsonify(
             {

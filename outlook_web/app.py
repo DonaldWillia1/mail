@@ -24,6 +24,10 @@ def create_app(*, autostart_scheduler: Optional[bool] = None):
 
         from outlook_web import config
         from outlook_web import config as app_config
+        from outlook_web.db_backend import (
+            get_database_display_target,
+            is_postgres_backend,
+        )
         from outlook_web.db import init_db, register_db
         from outlook_web.middleware import (
             attach_trace_id_and_normalize_errors,
@@ -58,7 +62,7 @@ def create_app(*, autostart_scheduler: Optional[bool] = None):
 
         # 确保数据目录存在
         data_dir = config.get_database_path()
-        if data_dir:
+        if data_dir and not is_postgres_backend():
             import os
 
             os.makedirs(
@@ -163,7 +167,7 @@ def create_app(*, autostart_scheduler: Optional[bool] = None):
         # 打印初始化信息
         print("=" * 60)
         print("Outlook 邮件 Web 应用已初始化")
-        print(f"数据库文件: {config.get_database_path()}")
+        print(f"数据库目标: {get_database_display_target()}")
         print(f"Temp Mail API: {config.get_temp_mail_base_url()}")
         print("=" * 60)
 

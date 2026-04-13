@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any, Dict, List, Optional
 
+from outlook_web.db_backend import INTEGRITY_ERROR_CLASSES
 from outlook_web.db import get_db
 from outlook_web.security.crypto import decrypt_data, encrypt_data
 
@@ -332,7 +333,7 @@ def add_account(
         if commit:
             db.commit()
         return True
-    except sqlite3.IntegrityError:
+    except INTEGRITY_ERROR_CLASSES:
         return False
     except Exception:
         return False

@@ -25,6 +25,10 @@ def get_database_path() -> str:
     return _getenv("DATABASE_PATH", "data/outlook_accounts.db") or "data/outlook_accounts.db"
 
 
+def get_database_url() -> str:
+    return _getenv("DATABASE_URL", "") or ""
+
+
 def get_login_password_default() -> str:
     return _getenv("LOGIN_PASSWORD", "admin123") or "admin123"
 

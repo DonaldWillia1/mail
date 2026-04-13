@@ -4,6 +4,7 @@ import json
 import sqlite3
 from typing import Any, Dict, List, Optional
 
+from outlook_web.db_backend import INTEGRITY_ERROR_CLASSES
 from outlook_web.db import get_db
 
 _TEMP_EMAIL_RICH_KEYS = (
@@ -333,7 +334,7 @@ def create_temp_email(
         )
         db.commit()
         return True
-    except sqlite3.IntegrityError:
+    except INTEGRITY_ERROR_CLASSES:
         return False
 
 

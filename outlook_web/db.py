@@ -8,6 +8,7 @@ from typing import Optional
 from flask import g
 
 from outlook_web import config
+from outlook_web.db_backend import create_connection, get_database_target, is_postgres_backend
 from outlook_web.errors import generate_trace_id, sanitize_error_details
 from outlook_web.security.crypto import (
     encrypt_data,
@@ -42,19 +43,13 @@ DB_SCHEMA_LAST_UPGRADE_ERROR_KEY = "db_schema_last_upgrade_error"
 
 
 def create_sqlite_connection(database_path: Optional[str] = None) -> sqlite3.Connection:
-    """创建 SQLite 连接（带基础一致性/并发配置）"""
-    path = database_path or config.get_database_path()
-    conn = sqlite3.connect(path, timeout=30)
-    conn.row_factory = sqlite3.Row
-    try:
-        conn.execute("PRAGMA foreign_keys = ON")
-    except Exception:
-        pass
-    try:
-        conn.execute("PRAGMA busy_timeout = 5000")
-    except Exception:
-        pass
-    return conn
+    """创建数据库连接。
+
+    保留旧函数名以兼容现有调用方：
+    - SQLite：返回 sqlite3.Connection
+    - PostgreSQL/CockroachDB：返回兼容 sqlite 风格接口的连接包装器
+    """
+    return create_connection(database_path)
 
 
 def get_db() -> sqlite3.Connection:
@@ -79,15 +74,16 @@ def register_db(app):
 
 def init_db(database_path: Optional[str] = None):
     """初始化数据库（含升级记录与可验证状态）"""
-    path = database_path or config.get_database_path()
+    path = get_database_target(database_path)
     login_password_default = config.get_login_password_default()
     temp_mail_api_key_default = config.get_temp_mail_api_key_default()
 
     db_existed = False
-    try:
-        db_existed = os.path.exists(path) and os.path.getsize(path) > 0
-    except Exception:
-        db_existed = False
+    if not is_postgres_backend():
+        try:
+            db_existed = os.path.exists(path) and os.path.getsize(path) > 0
+        except Exception:
+            db_existed = False
 
     conn = create_sqlite_connection(path)
     cursor = conn.cursor()

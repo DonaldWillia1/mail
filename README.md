@@ -226,6 +226,8 @@ python -m unittest discover -s tests -v
   是否允许在设置页修改登录密码。演示站点建议设为 `false`
 - `DATABASE_PATH`
   SQLite 数据库路径，默认 `data/outlook_accounts.db`
+- `DATABASE_URL`
+  PostgreSQL 连接串。设置后优先于 `DATABASE_PATH`，可用于 Render + CockroachDB Serverless 部署
 - `PORT` / `HOST`
   Web 服务监听地址
 - `SCHEDULER_AUTOSTART`

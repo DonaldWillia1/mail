@@ -7,6 +7,8 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
+from outlook_web.db_backend import INTEGRITY_ERROR_CLASSES
+
 logger = logging.getLogger(__name__)
 
 RESULT_TO_POOL_STATUS: Dict[str, str] = {
@@ -155,7 +157,7 @@ def insert_claimed_account(
             "temp_mail_meta": temp_mail_meta_json,
             "email_domain": extracted_domain,
         }
-    except sqlite3.IntegrityError as e:
+    except INTEGRITY_ERROR_CLASSES as e:
         try:
             conn.execute("ROLLBACK")
         except Exception:
