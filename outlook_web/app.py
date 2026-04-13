@@ -63,8 +63,6 @@ def create_app(*, autostart_scheduler: Optional[bool] = None):
         # 确保数据目录存在
         data_dir = config.get_database_path()
         if data_dir and not is_postgres_backend():
-            import os
-
             os.makedirs(
                 os.path.dirname(data_dir) if os.path.dirname(data_dir) else ".",
                 exist_ok=True,
