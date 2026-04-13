@@ -835,7 +835,7 @@ def init_db(database_path: Optional[str] = None):
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 account_id INTEGER NOT NULL,
                 message_id TEXT NOT NULL,
-                pushed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now')),
+                pushed_at TEXT NOT NULL,
                 UNIQUE(account_id, message_id)
             )
             """)
